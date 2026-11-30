@@ -32,5 +32,3 @@ The Reports collection keeps published catalog metadata public, but anonymous fi
 The older payment-proof workflow also stores screenshots in the public Media collection. This limitation has not been remediated or verified against production storage in this change. The new public research brief creates a file locally and opens a user-controlled contact draft; it does not upload payment proofs or take payment. Treat a private-media migration and any necessary existing-upload access changes as separate work before relying on that older screenshot workflow for sensitive documents.
 
 Local regression checks used disposable fixtures only in `127.0.0.1:55439/bizbridge_review`: free files returned 200; anonymous paid, USD-only-priced and draft files returned 403; verified owners received exact file bytes through the proxy; anonymous, wrong-owner, pending and expired requests were denied. All fixture files, records and temporary authentication tables were removed. Production R2 delivery was not exercised.
-
-

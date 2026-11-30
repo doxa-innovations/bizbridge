@@ -7,6 +7,8 @@ import {
 
 // The shared detail includes the current user's bookmark state. Render at
 // request time so authentication is never evaluated inside ISR generation.
+// Use the feature's explicit section Suspense rather than a route loading.tsx;
+// automatic route loading can strand Next 15 soft navigation (#86151).
 export const dynamic = 'force-dynamic'
 
 interface PageProps {
