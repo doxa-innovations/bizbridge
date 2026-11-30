@@ -21,6 +21,8 @@ interface RequestRow {
   download_expires_at: string | null
   download_count: number | null
   report: { id: number | string; title: string; slug: string } | null
+  custom_title?: string | null
+  request_type?: 'catalog' | 'custom'
 }
 
 const STATUS_META: Record<
@@ -57,9 +59,9 @@ export default async function RequestsPage() {
             Your report requests.
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-ink-muted">
-            When you request a report and upload (or DM) payment proof, it lands here as
-            <em> pending</em>. An admin verifies against the Telebirr dashboard — usually
-            within a business day — and the download unlocks for 30 days.
+            Track research requests and report access here. For custom work, scope, price and
+            delivery date are agreed before research starts. Once a report is attached and
+            access is verified, its download appears with the expiry date below.
           </p>
         </div>
         {rows.length > 0 ? (
@@ -85,7 +87,7 @@ export default async function RequestsPage() {
           </div>
           <div className="flex flex-wrap gap-2 sm:ml-auto">
             <Button asChild size="sm" variant="ghost">
-              <Link href="/consult">Request custom</Link>
+              <Link href="/dashboard/request-data">Request custom research</Link>
             </Button>
             <Button asChild size="sm">
               <Link href="/dashboard/reports">
@@ -102,7 +104,7 @@ export default async function RequestsPage() {
             const isExpired = row.download_expires_at
               ? new Date(row.download_expires_at) < new Date()
               : false
-            const canDownload = row.status === 'verified' && !isExpired
+            const canDownload = row.status === 'verified' && Boolean(row.report) && !isExpired
             return (
               <Card key={row.id} className="p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -111,9 +113,7 @@ export default async function RequestsPage() {
                       <Badge variant={meta.badge}>
                         <Icon className="h-3 w-3" /> {meta.label}
                       </Badge>
-                      <Badge variant="mono" className="capitalize">
-                        {row.payment_method.replace('_', ' ')}
-                      </Badge>
+                      {row.amount_etb ? <Badge variant="mono" className="capitalize">{row.payment_method.replace('_', ' ')}</Badge> : null}
                       {row.amount_etb ? (
                         <span className="font-mono text-xs text-ink-faint">
                           ETB {row.amount_etb.toLocaleString()}
@@ -121,7 +121,7 @@ export default async function RequestsPage() {
                       ) : null}
                     </div>
                     <p className="mt-2 text-sm font-semibold text-ink">
-                      {row.report?.title ?? 'Report'}
+                      {row.report?.title ?? row.custom_title ?? 'Research request'}
                     </p>
                     {row.payment_reference ? (
                       <p className="mt-1 font-mono text-[11px] text-ink-faint">
@@ -138,7 +138,7 @@ export default async function RequestsPage() {
                     {canDownload ? (
                       <Button asChild size="sm">
                         <Link href={`/api/downloads/${row.id}`}>
-                          Download PDF <ArrowRight className="h-3.5 w-3.5" />
+                          Download report <ArrowRight className="h-3.5 w-3.5" />
                         </Link>
                       </Button>
                     ) : row.status === 'verified' && isExpired ? (
@@ -149,7 +149,7 @@ export default async function RequestsPage() {
                       </Button>
                     ) : (
                       <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
-                        Awaiting verify
+                        {row.status === 'verified' && !row.report ? 'Report not yet attached' : 'Awaiting review'}
                       </p>
                     )}
                     {row.download_expires_at ? (

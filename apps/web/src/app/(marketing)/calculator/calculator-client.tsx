@@ -1,283 +1,322 @@
 'use client'
-
-import { useEffect, useMemo, useState } from 'react'
-import { Download, Info, Landmark, Printer, Search } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { Download, Printer, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Slider } from '@/components/ui/slider'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Chart } from '@/components/charts/chart'
-import { useCurrency } from '@/components/providers/currency-provider'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { humanizeSectorName } from '@/lib/humanize-sector-name'
-
-type BusinessType = 'sole_proprietorship' | 'plc'
-
+import {
+  COST_FIELDS,
+  emptyCosts,
+  calculateEstimate,
+  estimateMarkdown,
+  estimateCsv,
+  type CostInputs,
+} from '@/lib/cost-estimate'
 interface SectorHit {
   id: string | number
   slug: string
   mor_code: string
   name_en: string
 }
-
-/**
- * Entity types we can price with confidence. Share companies and foreign
- * branches have different capital regimes we don't yet cover — book a consult
- * for those. Legal minimums come from the Commercial Code of Ethiopia
- * (Proc. 1243/2021) via the Ministry of Justice; recommended figures are
- * lived-experience estimates for 6–12 months of operating runway.
- */
-const BUSINESS_TYPES: {
-  value: BusinessType
-  label: string
-  legalMin: number
-  recommended: number
-}[] = [
-  {
-    value: 'sole_proprietorship',
-    label: 'Sole proprietorship',
-    legalMin: 0,
-    recommended: 25_000,
-  },
-  {
-    value: 'plc',
-    label: 'Private Limited Company (PLC)',
-    legalMin: 15_000,
-    recommended: 250_000,
-  },
-]
-
-const DEFAULT_CAPITAL = 250_000
-
-function br(n: number): string {
-  return `Br ${Math.round(n).toLocaleString()}`
+const br = (n: number) => `Br ${n.toLocaleString('en-US', { maximumFractionDigits: 0 })}`
+function download(text: string, name: string, type: string) {
+  const url = URL.createObjectURL(new Blob([text], { type }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
-
 export function CalculatorClient({ initialSectorSlug }: { initialSectorSlug: string | null }) {
-  const { format, fxRate } = useCurrency()
-
-  const [sector, setSector] = useState<SectorHit | null>(null)
-  const [businessType, setBusinessType] = useState<BusinessType>('plc')
-  const [employees, setEmployees] = useState(5)
-  const [capital, setCapital] = useState(DEFAULT_CAPITAL)
-
+  const [sector, setSector] = useState<SectorHit | null>(null),
+    [location, setLocation] = useState(''),
+    [inputs, setInputs] = useState<CostInputs>(emptyCosts),
+    [months, setMonths] = useState(3),
+    [contingency, setContingency] = useState(10),
+    [notes, setNotes] = useState(''),
+    [example, setExample] = useState(false)
   useEffect(() => {
     if (!initialSectorSlug) return
-    const params = new URLSearchParams()
-    params.set('where[slug][equals]', initialSectorSlug)
-    params.set('limit', '1')
-    params.set('depth', '0')
-    fetch(`/api/business-sectors?${params.toString()}`)
-      .then((r) => r.json())
-      .then((d) => setSector(d.docs?.[0] ?? null))
+    const params = new URLSearchParams({
+      'where[slug][equals]': initialSectorSlug,
+      limit: '1',
+      depth: '0',
+    })
+    fetch(`/api/business-sectors?${params}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setSector(d?.docs?.[0] ?? null))
       .catch(() => {})
   }, [initialSectorSlug])
-
-  const activeType = BUSINESS_TYPES.find((b) => b.value === businessType)!
-  const lines = useMemo(
-    () => computeLines({ sector, businessType, employees, capital }),
-    [sector, businessType, employees, capital],
-  )
-
-  const totalBirr = lines.reduce((acc, l) => acc + l.amount, 0)
-  const totalUsd = totalBirr / fxRate
-
+  let result: ReturnType<typeof calculateEstimate> | null = null,
+    error = ''
+  try {
+    result = calculateEstimate(inputs, months, contingency)
+  } catch (e) {
+    error = (e as Error).message
+  }
+  const context = {
+    activity: sector
+      ? `${humanizeSectorName(sector.mor_code, sector.name_en)} (source code ${sector.mor_code}; verify current applicability)`
+      : 'Not selected',
+    location,
+    notes,
+    date: new Date().toISOString().slice(0, 10),
+    months,
+    contingency,
+  }
+  function loadExample() {
+    setInputs({
+      ...emptyCosts(),
+      premises: '60000',
+      equipment: '140000',
+      stock: '25000',
+      rent: '20000',
+      payroll: '30000',
+      utilities: '5000',
+      other: '5000',
+    })
+    setNotes(
+      'Illustrative example inputs only. These are not local quotes or official fees. Fees and professional services remain unknown.',
+    )
+    setExample(true)
+  }
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
-      <Card className="p-6 print:shadow-none">
-        <div className="space-y-6">
-          <div className="space-y-2">
-            <Label>Sector</Label>
-            <SectorPicker value={sector} onChange={setSector} />
-          </div>
-
-          <div className="space-y-2">
-            <Label>Business type</Label>
-            <Tabs value={businessType} onValueChange={(v) => setBusinessType(v as BusinessType)}>
-              <TabsList className="w-full">
-                {BUSINESS_TYPES.map((b) => (
-                  <TabsTrigger key={b.value} value={b.value} className="flex-1">
-                    {b.label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-            <p className="text-xs text-ink-faint">
-              Share company + foreign branch require sector-specific advice — book a consult if
-              you&apos;re going that route.
-            </p>
-          </div>
-
-          <div className="grid gap-6 sm:grid-cols-2">
-            <div className="space-y-2">
-              <div className="flex items-baseline justify-between">
-                <Label>Employees</Label>
-                <span className="font-mono text-sm text-ink">{employees}</span>
-              </div>
-              <Slider
-                min={0}
-                max={100}
-                step={1}
-                value={[employees]}
-                onValueChange={([v]) => setEmployees(v ?? 0)}
-              />
-              <p className="text-xs text-ink-faint">Adds payroll + registration overhead</p>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-baseline justify-between">
-                <Label>Initial capital</Label>
-                <span className="font-mono text-sm text-ink">{br(capital)}</span>
-              </div>
-              <Slider
-                min={0}
-                max={5_000_000}
-                step={5_000}
-                value={[capital]}
-                onValueChange={([v]) => setCapital(v ?? 0)}
-              />
-              <p className="text-xs text-ink-faint">
-                MoJ legal minimum: {br(activeType.legalMin)} · Realistic 6–12mo runway:{' '}
-                {br(activeType.recommended)}
-              </p>
+    <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+      <Card className="p-5 sm:p-7">
+        <h2 className="text-xl font-semibold">Your assumptions, in birr</h2>
+        <p className="mt-2 text-sm text-ink-muted">
+          Leave a cost blank if you do not know it. Enter 0 only when you have confirmed there is no
+          cost.
+        </p>
+        <div className="mt-6 space-y-5">
+          <div>
+            <Label>Activity (optional)</Label>
+            <div className="mt-2">
+              <SectorPicker value={sector} onChange={setSector} />
             </div>
           </div>
-
-          {/* PLC operating-capital note */}
-          {businessType === 'plc' ? (
-            <div className="flex gap-3 rounded-lg border border-brand/25 bg-brand/5 p-4 text-sm">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-              <div className="text-ink-muted">
-                <strong className="text-ink">The Br 15,000 PLC minimum is a legal floor, not a
-                budget.</strong>{' '}
-                Very few PLCs actually run on it. Plan for rent, staff, inventory, licenses, and
-                the first two months of losses — a realistic starting figure is
-                Br 250,000–1,500,000 depending on sector. The calculator uses the higher of what
-                you enter or the legal floor.
-              </div>
-            </div>
-          ) : null}
+          <div>
+            <Label htmlFor="estimate-location">City / location</Label>
+            <Input
+              id="estimate-location"
+              value={location}
+              maxLength={160}
+              onChange={(e) => setLocation(e.target.value)}
+              className="mt-2"
+              placeholder="Bishoftu, Addis Ababa, or your location"
+            />
+          </div>
         </div>
-
-        <div className="mt-6 border-t border-border pt-6">
-          <p className="mb-2 text-xs uppercase tracking-wider text-brand">Line items</p>
-          <Chart
-            type="bar"
-            height={260}
-            series={[
-              {
-                name: 'ETB',
-                data: lines.map((l) => Math.round(l.amount)),
-              },
-            ]}
-            options={{
-              chart: { toolbar: { show: false } },
-              xaxis: { categories: lines.map((l) => l.label) },
-              plotOptions: {
-                bar: { borderRadius: 4, columnWidth: '55%', distributed: true },
-              },
-              legend: { show: false },
-              tooltip: {
-                y: { formatter: (v) => br(v) },
-              },
-              yaxis: {
-                labels: {
-                  formatter: (v) =>
-                    `Br ${v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v.toFixed(0)}`,
-                },
-              },
-            }}
+        {(['setup', 'monthly'] as const).map((kind) => (
+          <fieldset key={kind} className="mt-8">
+            <legend className="text-sm font-semibold uppercase tracking-wide text-brand">
+              {kind === 'setup' ? 'One-time setup spending' : 'Monthly operating spending'}
+            </legend>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              {COST_FIELDS.filter((f) => f.kind === kind).map((f) => (
+                <div key={f.id}>
+                  <Label htmlFor={`cost-${f.id}`}>{f.label}</Label>
+                  <div className="relative mt-2">
+                    <Input
+                      id={`cost-${f.id}`}
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      step="any"
+                      placeholder="Unknown"
+                      value={inputs[f.id]}
+                      onChange={(e) => setInputs((v) => ({ ...v, [f.id]: e.target.value }))}
+                      className="pr-12"
+                    />
+                    <span className="pointer-events-none absolute right-3 top-3 text-xs text-ink-faint">
+                      ETB
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+        <div className="mt-8 grid gap-4 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="operating-months">Months of operating cash</Label>
+            <Input
+              id="operating-months"
+              className="mt-2"
+              type="number"
+              min="0"
+              max="24"
+              step="1"
+              value={months}
+              onChange={(e) => setMonths(Number(e.target.value))}
+            />
+          </div>
+          <div>
+            <Label htmlFor="contingency">Contingency (%)</Label>
+            <Input
+              id="contingency"
+              className="mt-2"
+              type="number"
+              min="0"
+              max="100"
+              step="1"
+              value={contingency}
+              onChange={(e) => setContingency(Number(e.target.value))}
+            />
+          </div>
+        </div>
+        <div className="mt-6">
+          <Label htmlFor="estimate-notes">Quotes, source dates and assumptions</Label>
+          <textarea
+            id="estimate-notes"
+            value={notes}
+            maxLength={2000}
+            onChange={(e) => setNotes(e.target.value)}
+            rows={4}
+            className="mt-2 w-full rounded-md border border-border bg-bg p-3 text-sm"
+            placeholder="Record where each amount came from and what you still need to confirm."
           />
-          <p className="mt-3 text-2xs text-ink-faint">
-            Source: Ethiopian Commercial Code (Proclamation 1243/2021), MOR fee schedule, and
-            local practitioner interviews (2025–2026). Ranges vary by city office and by year.
-          </p>
         </div>
+        <div className="mt-5 flex flex-wrap gap-3 print:hidden">
+          <Button type="button" variant="secondary" onClick={loadExample}>
+            Load illustrative example
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              setInputs(emptyCosts())
+              setNotes('')
+              setExample(false)
+            }}
+          >
+            Clear amounts
+          </Button>
+        </div>
+        {example && (
+          <p className="mt-3 text-sm text-brand">
+            Illustrative inputs loaded. Replace them with your own quotes and assumptions.
+          </p>
+        )}
       </Card>
-
-      <div className="space-y-4 print:space-y-2">
+      <div className="space-y-4">
         <Card className="p-6">
-          <p className="text-xs uppercase tracking-wider text-brand">Estimated total</p>
-          <p className="mt-2 text-4xl font-semibold tracking-crisp text-ink">{br(totalBirr)}</p>
-          <p className="text-sm text-ink-muted">≈ {format(totalUsd, { currency: 'USD' })}</p>
-          <div className="mt-4 space-y-1.5 text-sm">
-            {lines.map((l) => (
-              <div key={l.label} className="flex items-baseline justify-between">
-                <span className="text-ink-muted">{l.label}</span>
-                <span className="font-mono text-ink">{br(l.amount)}</span>
-              </div>
-            ))}
-          </div>
-          <div className="mt-4 border-t border-border pt-3 text-xs text-ink-faint">
-            FX 1 USD ≈ Br {fxRate.toFixed(2)} · ranges are typical, not authoritative. Verify
-            each fee at the office you file with.
+          <p className="text-xs uppercase tracking-wider text-brand">Planning estimate · ETB</p>
+          {error ? (
+            <p role="alert" className="mt-4 text-sm text-danger">
+              {error}
+            </p>
+          ) : (
+            result && (
+              <>
+                <p className="mt-3 text-4xl font-semibold tracking-tight">{br(result.total)}</p>
+                <p className="mt-2 text-sm text-ink-muted">
+                  {result.unknown
+                    ? `Partial total — ${result.unknown} input${result.unknown === 1 ? '' : 's'} still unknown.`
+                    : 'All fields supplied. These are still planning assumptions.'}
+                </p>
+                <div className="mt-6 space-y-4 text-sm">
+                  {[
+                    ['Setup spending', result.setup],
+                    ['Monthly spending', result.monthly],
+                    [`${months} months operating cash`, result.workingCapital],
+                    [`${contingency}% contingency`, result.contingencyAmount],
+                  ].map(([label, value]) => (
+                    <div key={label} className="flex justify-between gap-3">
+                      <span className="text-ink-muted">{label}</span>
+                      <span className="font-mono">{br(Number(value))}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-6 space-y-3" aria-label="Budget composition">
+                  {[
+                    ['Setup', result.setup],
+                    ['Operating cash', result.workingCapital],
+                    ['Contingency', result.contingencyAmount],
+                  ].map(([label, value]) => (
+                    <div key={label}>
+                      <div className="mb-1 flex justify-between text-xs text-ink-muted">
+                        <span>{label}</span>
+                        <span>{br(Number(value))}</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-surface-2">
+                        <div
+                          className="h-2 rounded-full bg-brand"
+                          style={{
+                            width: `${result.total ? (Number(value) / result.total) * 100 : 0}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )
+          )}
+          <p className="mt-6 border-t border-border pt-4 text-sm leading-relaxed text-ink-muted">
+            Unknown fees are not free. This is not an official fee schedule or a legal capital
+            calculation. Operating cash is a reserve for spending, not a second government fee.
+          </p>
+        </Card>
+        <Card className="p-5 print:hidden">
+          <h2 className="font-semibold">Keep the assumptions with the numbers</h2>
+          <div className="mt-4 grid gap-2">
+            <Button
+              disabled={!result}
+              onClick={() =>
+                result &&
+                download(
+                  estimateMarkdown(result, context),
+                  'bizbridge-planning-estimate.md',
+                  'text/markdown;charset=utf-8',
+                )
+              }
+            >
+              <Download className="h-4 w-4" />
+              Download Markdown
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={!result}
+              onClick={() =>
+                result &&
+                download(
+                  estimateCsv(result, context),
+                  'bizbridge-planning-estimate.csv',
+                  'text/csv;charset=utf-8',
+                )
+              }
+            >
+              Download CSV
+            </Button>
+            <Button variant="ghost" onClick={() => window.print()}>
+              <Printer className="h-4 w-4" />
+              Print / Save PDF
+            </Button>
           </div>
         </Card>
-
         <Card className="p-5">
-          <p className="text-xs uppercase tracking-wider text-brand">Next step</p>
-          <p className="mt-1.5 text-sm text-ink-muted">
-            Reserve your trade name and register your TIN on the Ministry of Trade&apos;s eTrade
-            portal — that&apos;s where the fees above get paid.
+          <h2 className="font-semibold">Need researched figures and steps?</h2>
+          <p className="mt-2 text-sm text-ink-muted">
+            Describe your activity and location. Agree a scope and quote for a manually prepared
+            guide with sources, authorities and open questions.
           </p>
           <Button asChild className="mt-4 w-full">
-            <a href="https://etrade.gov.et" target="_blank" rel="noreferrer">
-              <Landmark className="h-4 w-4" /> Open eTrade
-            </a>
+            <Link href="/reports/request">Request research</Link>
           </Button>
-        </Card>
-
-        <Card className="p-5 print:hidden">
-          <p className="text-xs uppercase tracking-wider text-ink-faint">Save this estimate</p>
-          <p className="mt-1.5 text-sm text-ink-muted">
-            Print or export to PDF — your browser handles both from one dialog.
-          </p>
-          <div className="mt-4 flex flex-col gap-2">
-            <Button variant="secondary" onClick={() => window.print()}>
-              <Printer className="h-4 w-4" /> Print / Save as PDF
-            </Button>
-            <Button variant="ghost" asChild>
-              <a
-                href={`data:text/csv,${encodeURIComponent(csvExport(sector, activeType, employees, capital, lines, totalBirr))}`}
-                download={`bizbridge-estimate${sector ? '-' + sector.mor_code : ''}.csv`}
-              >
-                <Download className="h-4 w-4" /> Download CSV
-              </a>
-            </Button>
-          </div>
+          <Link href="/data-notes" className="mt-4 block text-sm text-brand underline">
+            Read the data notes
+          </Link>
         </Card>
       </div>
     </div>
   )
 }
-
-function csvExport(
-  sector: SectorHit | null,
-  type: (typeof BUSINESS_TYPES)[number],
-  employees: number,
-  capital: number,
-  lines: { label: string; amount: number }[],
-  total: number,
-): string {
-  const rows = [
-    ['BizBridge Ethiopia · cost estimate'],
-    ['Source', 'Ethiopian Commercial Code (Proc. 1243/2021), MOR fee schedule'],
-    [],
-    ['Sector', sector ? `${humanizeSectorName(sector.mor_code, sector.name_en)} (MOR ${sector.mor_code})` : '—'],
-    ['Business type', type.label],
-    ['Employees', String(employees)],
-    ['Initial capital (Br)', String(capital)],
-    [],
-    ['Line item', 'Amount (Br)'],
-    ...lines.map((l) => [l.label, String(Math.round(l.amount))]),
-    ['TOTAL', String(Math.round(total))],
-  ]
-  return rows.map((r) => r.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(',')).join('\n')
-}
-
 function SectorPicker({
   value,
   onChange,
@@ -325,7 +364,7 @@ function SectorPicker({
       <PopoverContent className="w-80 p-3">
         <Input
           autoFocus
-          placeholder="Search 519 sectors…"
+          placeholder="Search activity or source code…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="h-9"
@@ -351,32 +390,4 @@ function SectorPicker({
       </PopoverContent>
     </Popover>
   )
-}
-
-function computeLines({
-  sector,
-  businessType,
-  employees,
-  capital,
-}: {
-  sector: SectorHit | null
-  businessType: BusinessType
-  employees: number
-  capital: number
-}) {
-  const type = BUSINESS_TYPES.find((b) => b.value === businessType)!
-  const effectiveCapital = Math.max(capital, type.legalMin)
-
-  const lines: { label: string; amount: number; tier: 'gov' | 'pro' | 'capital' }[] = [
-    { label: 'Investment / commercial registration', amount: 5_000, tier: 'gov' },
-    { label: 'TIN registration', amount: 800, tier: 'gov' },
-    { label: 'Trade licence (incl. annual)', amount: sector ? 1_800 : 1_500, tier: 'gov' },
-    { label: 'Sector approval fees', amount: sector ? 3_500 : 0, tier: 'gov' },
-    { label: 'Legal & translation', amount: 8_000, tier: 'pro' },
-    { label: 'Notary & attestation', amount: 3_500, tier: 'pro' },
-    { label: 'Bank account setup', amount: 1_500 + employees * 200, tier: 'pro' },
-    { label: 'Initial capital deposit', amount: effectiveCapital, tier: 'capital' },
-  ]
-
-  return lines.filter((l) => l.amount > 0)
 }

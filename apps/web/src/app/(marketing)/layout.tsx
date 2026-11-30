@@ -13,22 +13,24 @@ import { optionalUser } from '@/lib/require-user'
 const TOOLS_ITEMS = [
   { href: '/suggest', label: 'Suggest by capital', description: 'Got money, need an idea?' },
   { href: '/wizard', label: 'Sector wizard', description: '5 questions → 3 sector picks' },
-  { href: '/calculator', label: 'Cost calculator', description: 'Fees + capital, real ETB & USD' },
-  { href: '/checklist', label: 'Setup checklist', description: 'Every step from TIN to trade license' },
+  { href: '/calculator', label: 'Cost calculator', description: 'Editable startup planning estimates' },
+  { href: '/checklist', label: 'Setup checklist', description: 'Plan the steps to confirm' },
   { href: '/compare', label: 'Compare sectors', description: 'Up to 3 side by side' },
-  { href: '/lookup', label: 'MOR code lookup', description: 'Find the exact 5-digit code' },
+  { href: '/lookup', label: 'Classification lookup', description: 'Search source activity codes' },
   { href: '/verify', label: 'Verify a business', description: 'TIN + trade licence quick-check' },
 ]
 
 const LEARN_ITEMS = [
   { href: '/news', label: 'News feed', description: 'Live headlines from 3 Ethiopian newsrooms' },
   { href: '/resources', label: 'Legal resources', description: 'Amharic explainers + official portals' },
-  { href: '/bishoftu', label: 'Bishoftu Pulse', description: 'Live city indicators & research' },
-  { href: '/reports', label: 'Reports catalog', description: 'Free downloadable market briefs' },
+  { href: '/bishoftu', label: 'Bishoftu Pulse', description: 'City context and research' },
+  { href: '/reports', label: 'Reports catalog', description: 'Browse research and request a guide' },
   { href: '/about', label: 'About', description: 'Who runs this' },
 ]
 
 const HELP_ITEMS = [
+  { href: '/reports/request', label: 'Request business research', description: 'Custom Markdown guide · quote agreed first' },
+  { href: '/data-notes', label: 'Data notes', description: 'Sources, coverage and what to verify' },
   { href: '/consult', label: 'Book a consult', description: '30-min call, one-off, no subscription' },
   { href: '/lawyer', label: 'Talk to a lawyer', description: 'Verified Ethiopian business lawyer' },
   { href: '/partners', label: 'Local partners', description: '6 vetted Bishoftu / Oromia operators' },
@@ -59,7 +61,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
                 aria-hidden
                 className="logo-checker h-4 w-4 rounded-[3px] opacity-90 transition-opacity group-hover:opacity-100"
               />
-              <span className="hidden sm:inline">bizbridge.et</span>
+              <span className="hidden sm:inline">BizBridge</span>
             </Link>
 
             <nav className="ml-6 hidden flex-1 items-center gap-0.5 lg:flex">
@@ -132,11 +134,11 @@ export default async function MarketingLayout({ children }: { children: React.Re
                   className="inline-flex items-center gap-2.5 font-mono text-[13px] tracking-tight text-ink"
                 >
                   <span aria-hidden className="logo-checker h-4 w-4 rounded-[3px]" />
-                  bizbridge.et
+                  BizBridge
                 </Link>
                 <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-muted">
-                  Regulatory intelligence for Ethiopian entrepreneurs — every MOR sector,
-                  every fee, every ministry approval. Bilingual (አማርኛ · EN), always free.
+                  Free business discovery and planning tools for Ethiopian founders.
+                  Custom business research is scoped, quoted and prepared manually.
                 </p>
                 <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint">
                   Bishoftu · Oromia · Ethiopia
@@ -146,9 +148,9 @@ export default async function MarketingLayout({ children }: { children: React.Re
               <FooterColumn
                 title="Product"
                 links={[
-                  { href: '/sectors', label: 'All 519 sectors' },
+                  { href: '/sectors', label: 'Browse the sector index' },
                   { href: '/services', label: 'eTrade services' },
-                  { href: '/lookup', label: 'MOR code lookup' },
+                  { href: '/lookup', label: 'Classification lookup' },
                   { href: '/verify', label: 'Verify a business' },
                   { href: '/compare', label: 'Compare sectors' },
                   { href: '/calculator', label: 'Cost calculator' },
@@ -194,7 +196,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
                 or with a licensed lawyer before filing.
               </p>
               <div className="flex flex-col items-start justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.12em] sm:flex-row sm:items-center">
-                <p>© {new Date().getFullYear()} · bizbridge.et</p>
+                <p>© {new Date().getFullYear()} · BizBridge</p>
                 <p className="flex flex-wrap items-center gap-x-4 gap-y-1 normal-case tracking-normal">
                   <a
                     href={CONSULT_TELEGRAM}
@@ -214,7 +216,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
               </div>
               <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-faint">
                 <span>
-                  Source: <span className="text-ink-muted">MOR Directive 17/2011</span> · 519 sectors
+                  <Link href="/data-notes" className="text-ink-muted underline">Source index · data notes and limitations</Link>
                 </span>
                 <span aria-hidden>·</span>
                 <span className="normal-case tracking-normal">

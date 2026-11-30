@@ -17,7 +17,7 @@ const notoEthiopic = Noto_Sans_Ethiopic({
   display: 'swap',
 })
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://biz.doxaplc.com'
 
 export const metadata: Metadata = {
   title: {
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: '%s · BizBridge Ethiopia',
   },
   description:
-    'Every MOR sector, every fee, every ministry approval. A free, independent guide to opening a business in Ethiopia — with cost estimates, an eTrade link-out, and a one-off consult when you want a second pair of eyes.',
+    'Free Ethiopian business-sector research and editable cost planning. Request a paid, manually prepared Markdown guide with sources, licensing questions, codes and authorities for your business.',
   metadataBase: new URL(APP_URL),
   applicationName: 'BizBridge Ethiopia',
   authors: [{ name: '@cherireal7', url: 'https://t.me/Cherireal7' }],
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     type: 'website',
     title: 'BizBridge Ethiopia — open a business without the guesswork',
     description:
-      'Every MOR sector, every fee, every ministry approval. Free, independent, no middlemen.',
+      'Free business discovery and planning tools. Custom, human-prepared research in AI-ready Markdown, quoted for your situation.',
     siteName: 'BizBridge Ethiopia',
     url: APP_URL,
     locale: 'en_US',
@@ -70,7 +70,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'BizBridge Ethiopia',
     description:
-      'Every MOR sector, every fee, every ministry approval. Free, independent, no middlemen.',
+      'Free business discovery and planning tools. Custom, human-prepared research in AI-ready Markdown, quoted for your situation.',
     images: ['/opengraph-image'],
   },
   robots: {
@@ -104,17 +104,17 @@ const jsonLd = {
   name: 'BizBridge Ethiopia',
   url: APP_URL,
   description:
-    'Independent civic-tech project providing a free guide to opening a business in Ethiopia — 519 MOR sectors, real fees, ministry approvals, and a consult booking.',
+    'Independent Ethiopian business research project with free sector exploration and planning tools, plus individually quoted research in AI-ready Markdown.',
   founder: { '@type': 'Person', name: '@cherireal7', url: 'https://t.me/Cherireal7' },
   areaServed: [
     { '@type': 'Country', name: 'Ethiopia' },
     { '@type': 'AdministrativeArea', name: 'Oromia Region' },
   ],
   knowsAbout: [
-    'Ministry of Revenue Directive 17/2011',
+    'Legacy business activity classification 17/2011 E.C.',
     'Ethiopian Commercial Code (Proc. 1243/2021)',
     'Company registration in Ethiopia',
-    'MOR sector codes',
+    'Business activity classification codes',
   ],
 }
 

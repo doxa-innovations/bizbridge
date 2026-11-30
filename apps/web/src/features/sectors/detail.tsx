@@ -1,3 +1,4 @@
+import { SourceNotice } from '@/components/sectors/source-notice'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
@@ -157,7 +158,7 @@ export async function SectorDetailFeature({
             {category ? <GeometricIcon slug={category.slug} className="h-14 w-14" /> : null}
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="mono">MOR {sector.mor_code}</Badge>
+                <Badge variant="mono">Source code {sector.mor_code}</Badge>
                 {category ? <Badge variant="default">{category.name_en}</Badge> : null}
                 {sector.is_featured ? <Badge variant="accent">Featured</Badge> : null}
               </div>
@@ -169,10 +170,11 @@ export async function SectorDetailFeature({
               ) : null}
               {sector.description_short ? (
                 <p className="mt-4 max-w-3xl text-pretty text-ink-muted">
-                  {sector.description_short}
+                  {sector.description_short?.startsWith('Opening a ') ? 'Explore this source classification and the available planning information below. Confirm current requirements for your business before applying.' : sector.description_short}
                 </p>
               ) : null}
 
+              <SourceNotice />
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button asChild size="lg">
                   <a href={`https://etrade.gov.et`} target="_blank" rel="noreferrer">

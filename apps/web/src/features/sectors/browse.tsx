@@ -1,3 +1,4 @@
+import { SourceNotice } from '@/components/sectors/source-notice'
 import type { Where } from 'payload'
 import Link from 'next/link'
 import { ArrowUpRight, Search } from 'lucide-react'
@@ -80,7 +81,7 @@ export async function SectorsBrowseFeature({
       <div className="container-page py-20">
         <h1 className="text-3xl font-semibold tracking-tightish">Business sectors</h1>
         <p className="mt-3 text-ink-muted">
-          519 sectors from MOR Directive 17/2011. Configure your database to view them.
+          519 sectors from Legacy classification index · 17/2011 E.C.. Configure your database to view them.
         </p>
       </div>
     )
@@ -103,7 +104,7 @@ export async function SectorsBrowseFeature({
         <div className="container-page py-16">
           <div className="mb-4 flex flex-wrap gap-2">
             <Badge variant="brand" className="inline-flex">
-              MOR Directive 17/2011
+              Legacy classification index · 17/2011 E.C.
             </Badge>
             <Badge variant="outline" className="inline-flex text-ink-muted">
               Always free · no signup required
@@ -114,7 +115,7 @@ export async function SectorsBrowseFeature({
             <span className="text-ink-muted">one searchable directory.</span>
           </h1>
           <p className="mt-4 max-w-2xl text-ink-muted">
-            Each entry maps to an official MOR code, the issuing authority, and the upstream
+            Each entry records a source activity code, historical licensing authority, and upstream
             ministry approvals you need before applying for a trade license.
           </p>
 
@@ -137,6 +138,7 @@ export async function SectorsBrowseFeature({
       </section>
 
       <section className="container-page py-12">
+        <SourceNotice />
         {data.sectors.length === 0 ? (
           <Card className="p-12 text-center">
             <Search className="mx-auto h-8 w-8 text-ink-faint" />

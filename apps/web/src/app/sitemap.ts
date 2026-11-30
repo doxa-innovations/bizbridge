@@ -18,6 +18,8 @@ const PUBLIC_ROUTES: Array<{
   { path: '/compare', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/lookup', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/bishoftu', changeFrequency: 'weekly', priority: 0.85 },
+  { path: '/reports/request', changeFrequency: 'monthly', priority: 0.9 },
+  { path: '/data-notes', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/reports', changeFrequency: 'weekly', priority: 0.75 },
   { path: '/partners', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/lawyer', changeFrequency: 'monthly', priority: 0.7 },
@@ -26,7 +28,7 @@ const PUBLIC_ROUTES: Array<{
 ]
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+  const base = process.env.NEXT_PUBLIC_APP_URL ?? 'https://biz.doxaplc.com'
 
   const staticEntries: MetadataRoute.Sitemap = PUBLIC_ROUTES.map((r) => ({
     url: `${base}${r.path}`,

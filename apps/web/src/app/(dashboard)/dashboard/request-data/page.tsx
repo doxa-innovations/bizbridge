@@ -6,9 +6,9 @@ import { Card } from '@/components/ui/card'
 import { RequestDataForm } from './request-data-form'
 
 export const metadata: Metadata = {
-  title: 'Request a document',
+  title: 'Request business research',
   description:
-    'Ask us to procure a specific PDF or dataset from MOR, Trade Bureau, EIC or another Ethiopian body.',
+    'Request manually prepared business intelligence: activity codes, authorities, processes and costs, delivered in Markdown with sources and assumptions.',
 }
 
 export const dynamic = 'force-dynamic'
@@ -27,27 +27,28 @@ export default async function RequestDataPage() {
 
       <header>
         <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint">
-          Request a document
+          Custom business research
         </p>
         <h1 className="mt-1.5 text-2xl font-semibold tracking-tightish text-ink sm:text-3xl">
-          Need a doc from MOR, Trade Bureau, or another Ethiopian body?
+          What do you need to know before your next decision?
         </h1>
         <p className="mt-2 text-sm text-ink-muted">
-          Pay via Telebirr to the number below, then attach the screenshot (or DM it on
-          Telegram). We procure the doc — usually within 2–5 business days.
+          Describe the activity, location and questions. We review the scope and agree a fee
+          and delivery date with you before preparing the research. No payment is needed to
+          submit this request.
         </p>
       </header>
 
       <Card className="p-4 text-sm text-ink">
         <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint">
-          Pay to
+          Your researched deliverable
         </p>
-        <div className="mt-2 space-y-1 font-mono text-xs">
-          <p><span className="text-ink-muted">Telebirr:</span> 0989 932 714 (Cheri)</p>
-        </div>
-        <p className="mt-2 text-[11px] text-ink-faint">
-          Typical fee ETB 150–800 · full refund if we can&apos;t get it.
+        <p className="mt-2 text-sm text-ink-muted">
+          A manually prepared Markdown (.md) report covering the agreed codes, authorities,
+          steps and cost questions. Sources, dates, assumptions and open questions stay with
+          the findings so you can read it directly or use it as AI context.
         </p>
+        <Link href="/reports/request" className="mt-3 inline-block text-xs text-brand underline">See the format or download a request brief</Link>
       </Card>
 
       <RequestDataForm />

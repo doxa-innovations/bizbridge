@@ -401,6 +401,8 @@ export interface SectorDocument {
   focalY?: number | null;
 }
 /**
+ * Published reports. Upload PDF or a manually prepared Markdown (.md) report; use zero prices only for a free public report.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "reports".
  */

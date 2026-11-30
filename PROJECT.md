@@ -1,3 +1,13 @@
+# Current offer — 30 November 2026
+
+The owner has superseded the historical tier plan below: public exploration and planning tools remain free; custom business-intelligence research is scoped, quoted and prepared manually, deliverable as Markdown with sources, dates, code/authority checks and open questions. The public `/reports/request` flow works without an account. Existing individually priced catalog and verified-file delivery code is preserved. Do not advertise historical $29/$149 tiers or fixed upfront charges without a new business decision.
+
+The legacy index is not a fully revalidated current licence register. See `/data-notes` and `DEPLOY-RECOVERY.md`; 519 source rows contain 518 unique codes and one conflicting pair, which fresh imports quarantine for review.
+
+The rest of this document records the historical specification; where it conflicts, this current offer and the owner’s instructions take precedence.
+
+---
+
 # BizBridge Ethiopia — PROJECT.md
 
 > Canonical source of truth for the project — product, architecture, phase plan.

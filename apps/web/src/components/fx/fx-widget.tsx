@@ -32,6 +32,7 @@ export async function FxWidget({
   className?: string
 }) {
   const fx = await getFxRates()
+  if (fx.source === 'fallback') return <div className={`rounded-xl border border-border bg-surface px-4 py-3 text-sm text-ink-muted ${className}`}>Exchange-rate data is unavailable. Get a current quote from your bank before converting your budget.</div>
   const perEtb = (perUsd: number) => fx.rates.ETB / perUsd
 
   return (
@@ -40,7 +41,7 @@ export async function FxWidget({
     >
       <div className="flex items-center justify-between gap-3">
         <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint">
-          Live FX → ETB
+          Indicative FX → ETB
         </p>
         <p className="font-mono text-[10px] text-ink-faint">
           {fx.source === 'fallback' ? 'baseline' : formatRelative(fx.fetchedAt)}
@@ -71,11 +72,11 @@ export async function FxWidget({
       </div>
       {fx.source !== 'fallback' ? (
         <p className="mt-3 font-mono text-[10px] leading-relaxed text-ink-faint">
-          Market rate — parallel/hawala rates and NBE reference rates differ.
+          Third-party reference data, not a bank quote. Rates and charges can differ.
         </p>
       ) : (
         <p className="mt-3 font-mono text-[10px] leading-relaxed text-ink-faint">
-          Live rates unavailable — showing 2026 post-float baseline.
+          Exchange-rate data unavailable.
         </p>
       )}
     </div>

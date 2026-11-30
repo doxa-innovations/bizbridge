@@ -53,7 +53,7 @@ export default function OpengraphImage() {
               maxWidth: 1000,
             }}
           >
-            Build a business without friction.
+            Before you invest, know your next step.
           </div>
           <div
             style={{
@@ -64,7 +64,7 @@ export default function OpengraphImage() {
               lineHeight: 1.3,
             }}
           >
-            Every MOR sector · every fee · every ministry approval — free.
+            Free planning tools. Custom research. AI-ready guides.
           </div>
         </div>
 
@@ -77,7 +77,7 @@ export default function OpengraphImage() {
             opacity: 0.6,
           }}
         >
-          <span>519 sectors · Bishoftu · Addis · Oromia</span>
+          <span>Bishoftu · Addis · Ethiopia</span>
           <span>Independent civic-tech project</span>
         </div>
       </div>

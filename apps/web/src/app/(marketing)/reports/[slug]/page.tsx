@@ -55,6 +55,19 @@ export default async function ReportDetailPage({ params }: PageProps) {
 
   if (!report) notFound()
 
+  const isFree = report.price_birr === 0 && report.price_usd === 0
+  const previewUrl = typeof report.preview === 'object' && report.preview ? report.preview.url : null
+  const fileUrl = isFree ? report.url : null
+  const hasEtbPrice = (report.price_birr ?? 0) > 0
+  const requestHref = hasEtbPrice
+    ? `/dashboard/reports/${report.slug}/request`
+    : `/reports/request?topic=${encodeURIComponent(report.title)}`
+  const priceLabel = isFree ? 'Free' : typeof report.price_birr === 'number' && report.price_birr > 0
+    ? `ETB ${report.price_birr.toLocaleString()}`
+    : typeof report.price_usd === 'number' && report.price_usd > 0 ? `USD ${report.price_usd.toLocaleString()}` : 'Price on request'
+  const format = report.mimeType?.includes('markdown') || report.filename?.endsWith('.md')
+    ? 'Markdown (.md)' : report.mimeType === 'application/pdf' ? 'PDF' : 'Report file'
+
   return (
     <article>
       <section className="border-b border-border bg-surface">
@@ -85,36 +98,32 @@ export default async function ReportDetailPage({ params }: PageProps) {
             </div>
 
             <Card className="p-6 lg:sticky lg:top-24 h-fit">
-              <p className="text-xs uppercase tracking-wider text-brand">Free download</p>
-              <p className="mt-2 text-4xl font-semibold tracking-crisp">Free</p>
+              <p className="text-xs uppercase tracking-wider text-brand">Published report</p>
+              <p className="mt-2 text-3xl font-semibold tracking-crisp">{priceLabel}</p>
               <p className="mt-1 text-xs text-ink-faint">
-                No signup required for preview · account for full PDF
+                {isFree ? 'Public report · no signup required' : 'Check the scope and available format before requesting access.'}
               </p>
 
               <div className="mt-6 space-y-3">
                 <Button asChild size="lg" className="w-full">
-                  <Link href={`/reports/${report.slug}#download`}>
-                    <Download className="h-4 w-4" /> Download PDF
-                  </Link>
+                  {fileUrl ? <a href={fileUrl} target="_blank" rel="noreferrer"><Download className="h-4 w-4" /> Open {format}</a> : <Link href={requestHref}>Request this report</Link>}
                 </Button>
-                {report.preview ? (
+                {previewUrl ? (
                   <Button asChild variant="secondary" className="w-full">
-                    <Link href="#preview">
-                      <FileText className="h-4 w-4" /> Preview
-                    </Link>
+                    <a href={previewUrl} target="_blank" rel="noreferrer"><FileText className="h-4 w-4" /> Open public preview</a>
                   </Button>
                 ) : null}
               </div>
 
               <ul className="mt-6 space-y-2 text-xs text-ink-muted">
                 <li className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" /> No paywall · always free
+                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" /> Review the report&apos;s scope and date
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" /> Sources cited on every page
+                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" /> Ask about sources and unresolved questions
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" /> 14-day data-accuracy refund
+                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" /> Custom Markdown research is available separately
                 </li>
               </ul>
             </Card>
@@ -128,15 +137,15 @@ export default async function ReportDetailPage({ params }: PageProps) {
             <div>
               <h2 className="text-xl font-semibold tracking-tightish text-ink">What&apos;s inside</h2>
               <p className="mt-3">
-                {report.description ?? 'Full report contents and table of contents render here once the report body is authored in the Payload admin.'}
+                {report.description ?? 'Contact us for the scope and contents of this report.'}
               </p>
             </div>
             <div>
-              <h2 className="text-xl font-semibold tracking-tightish text-ink">Methodology</h2>
+              <h2 className="text-xl font-semibold tracking-tightish text-ink">Before using the findings</h2>
               <p className="mt-3">
-                Mixed-method: directive analysis (MOR 17/2011), field interviews in Bishoftu,
-                cross-referenced with etrade.gov.et data and ministry public schedules. All numbers
-                are cited inline; the bibliography is included.
+                Check the report&apos;s own sources, scope and research date. Requirements and fees
+                can depend on the activity and location. If your decision needs a current check,
+                request research for that specific question.
               </p>
             </div>
             <div>
@@ -153,15 +162,18 @@ export default async function ReportDetailPage({ params }: PageProps) {
             <Card className="p-6">
               <p className="text-xs uppercase tracking-wider text-brand">Format</p>
               <p className="mt-2 text-sm text-ink-muted">
-                Delivered as a PDF + raw CSV data appendix where applicable. Average length:
-                25–60 pages.
+                {format}. For custom work, we prepare a structured Markdown (.md) file with
+                findings, sources, dates, assumptions and open questions. Additional files are
+                agreed as part of the scope.
               </p>
             </Card>
             <Card className="p-6">
-              <p className="text-xs uppercase tracking-wider text-brand">Updates</p>
+              <p className="text-xs uppercase tracking-wider text-brand">Custom research</p>
               <p className="mt-2 text-sm text-ink-muted">
-                Reports refresh annually. Buyers get the new edition free for 12 months.
+                Need a different location, activity or level of detail? The research scope,
+                price and delivery date are agreed individually.
               </p>
+              <Button asChild variant="secondary" className="mt-4"><Link href={`/reports/request?topic=${encodeURIComponent(report.title)}`}>Prepare a brief</Link></Button>
             </Card>
           </aside>
         </div>
