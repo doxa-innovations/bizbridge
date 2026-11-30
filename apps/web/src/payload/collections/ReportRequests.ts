@@ -54,6 +54,9 @@ export const ReportRequests: CollectionConfig = {
       name: 'report',
       type: 'relationship',
       relationTo: 'reports',
+      admin: {
+        description: 'Attach the delivered report here, including paid custom research. Upload private PDF or Markdown research in Reports; access is granted through the verified owner download route.',
+      },
       // Required only for catalog requests — a beforeValidate hook enforces
       // this rather than a required flag because Payload doesn't do
       // conditional required.
@@ -158,8 +161,9 @@ export const ReportRequests: CollectionConfig = {
       type: 'upload',
       relationTo: 'media',
       admin: {
+        readOnly: true,
         description:
-          'For custom requests: the PDF/asset the admin procured (from MOR, Trade Bureau, etc.) and uploaded. Users hit /api/downloads/<id> to fetch it once status = verified.',
+          'Legacy public Media attachment, retained for existing records. Not used for paid delivery. Do not upload paid research here; attach a protected Reports record in the report field instead.',
       },
     },
   ],

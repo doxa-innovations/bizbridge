@@ -10,7 +10,7 @@ import { GridBackdrop } from '@/components/marketing/grid-backdrop'
 export const metadata: Metadata = {
   title: 'Research reports',
   description:
-    'Purchase Bishoftu-focused business research reports. Survey data, sector deep-dives, opportunity analysis — pay once, download forever.',
+    'Free public business guides and paid, manually prepared research for Ethiopia. Request activity codes, authorities, processes and cost findings in an AI-ready Markdown report.',
 }
 
 export const revalidate = 600
@@ -35,20 +35,32 @@ export default async function ReportsCatalogPage() {
         <GridBackdrop />
         <div className="container-page py-16 sm:py-20">
           <Badge variant="brand" className="mb-4 inline-flex">
-            Research catalog
+            Business intelligence
           </Badge>
           <h1 className="text-balance text-4xl font-semibold tracking-crisp sm:text-5xl lg:text-6xl">
-            Reports built on real fieldwork.
+            Research for your next business decision.
           </h1>
           <p className="mt-5 max-w-2xl text-pretty text-base sm:text-lg text-ink-muted">
-            Sector deep-dives, opportunity analyses, and Bishoftu market data — published as
-            standalone reports. Pay once. Download forever. Standard subscribers get 3 included;
-            Pro subscribers get the lot.
+            Explore the free public guides, then request a paid report when you need a specific
+            business activity, location or decision researched. Prepared manually and delivered
+            in Markdown (.md), ready to read, share or use as context in your AI tools.
           </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button asChild><Link href="/reports/request">Request a researched report <ArrowRight className="h-4 w-4" /></Link></Button>
+            <Button asChild variant="secondary"><Link href="/calculator">Use the free cost planner</Link></Button>
+          </div>
         </div>
       </section>
 
       <section className="container-page py-12 sm:py-16">
+        <div className="mb-10 grid gap-4 sm:grid-cols-3">
+          {[
+            ['Codes and authorities', 'Relevant activity and licence codes, responsible offices, and the jurisdiction that applies.'],
+            ['A usable process', 'Steps, documents, dependencies and the questions to confirm before you proceed.'],
+            ['Evidence you can reuse', 'Sources and dates alongside findings, with cost estimates and assumptions clearly labelled.'],
+          ].map(([title, description]) => <Card key={title} className="p-5"><h2 className="font-semibold">{title}</h2><p className="mt-2 text-sm text-ink-muted">{description}</p></Card>)}
+        </div>
+        <h2 className="mb-5 text-2xl font-semibold tracking-tightish">Published reports</h2>
         {reports.length === 0 ? (
           <Card className="p-12 text-center">
             <span className="mx-auto grid h-12 w-12 place-items-center rounded-md bg-brand/15 text-brand">
@@ -56,7 +68,7 @@ export default async function ReportsCatalogPage() {
             </span>
             <p className="mt-4 text-sm font-medium text-ink">No reports published yet</p>
             <p className="mt-1 text-sm text-ink-muted">
-              The research pipeline lives in the Payload admin. First reports ship soon.
+              You can still use the public guides or request research for your own business question.
             </p>
             <Button asChild className="mt-6">
               <Link href="/bishoftu">
@@ -99,8 +111,7 @@ export default async function ReportsCatalogPage() {
                   ) : null}
                   <div className="mt-auto flex items-baseline justify-between pt-3 border-t border-border">
                     <p className="text-lg font-semibold tracking-tightish">
-                      ${typeof r.price_usd === 'number' ? r.price_usd : 0}
-                      <span className="ml-1.5 text-xs font-normal text-ink-faint">USD</span>
+                      {r.price_birr === 0 && r.price_usd === 0 ? 'Free' : typeof r.price_birr === 'number' && r.price_birr > 0 ? `ETB ${r.price_birr.toLocaleString()}` : typeof r.price_usd === 'number' && r.price_usd > 0 ? `USD ${r.price_usd.toLocaleString()}` : 'Price on request'}
                     </p>
                     <span className="inline-flex items-center gap-1 text-xs font-medium text-brand">
                       View <ArrowRight className="h-3 w-3" />
@@ -123,13 +134,13 @@ export default async function ReportsCatalogPage() {
                   Need something a published report doesn&apos;t cover?
                 </h3>
                 <p className="mt-1 text-sm text-ink-muted">
-                  Tell us what you&apos;re trying to figure out — sector deep-dive, location
-                  analysis, feasibility check. We&apos;ll say if we can help and how.
+                  Share the activity, location and questions. We agree the scope, fee and delivery
+                  date before preparing the report. The public guides and tools remain free.
                 </p>
               </div>
               <Button asChild size="lg">
-                <Link href="/consult">
-                  Book a consult <ArrowRight className="h-4 w-4" />
+                <Link href="/reports/request">
+                  Prepare a research brief <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
             </div>

@@ -28,11 +28,13 @@ export function SectorSearch({ basePath = '/sectors' }: Props) {
   const [deepOpen, setDeepOpen] = useState(false)
 
   useEffect(() => {
+    if (value === (params.get('q') ?? '')) return
     const handle = setTimeout(() => {
       const next = new URLSearchParams(params.toString())
       if (value) next.set('q', value)
       else next.delete('q')
-      router.replace(`${basePath}?${next.toString()}`, { scroll: false })
+      const query = next.toString()
+      router.replace(query ? `${basePath}?${query}` : basePath, { scroll: false })
     }, 250)
     return () => clearTimeout(handle)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -47,7 +49,7 @@ export function SectorSearch({ basePath = '/sectors' }: Props) {
             type="search"
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="Search 519 sectors by name or MOR code — 'coffee', 'hotel', '35216'"
+            placeholder="Search activities by name or source code — 'coffee', 'hotel', '35216'"
             className="h-12 w-full rounded-lg border border-border bg-surface pl-10 pr-4 text-sm text-ink shadow-sm transition-colors focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
           />
         </div>

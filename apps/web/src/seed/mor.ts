@@ -15,6 +15,7 @@ import 'dotenv/config'
 import { getPayload } from 'payload'
 import config from '../payload.config'
 import sectorsData from './data/sectors.json'
+import { unambiguousClassifications } from './data/classification-integrity'
 import { CATEGORIES, categoryForMorCode } from './data/categories'
 import { splitEnglishAbbrev, AUTHORITIES } from './data/authorities'
 
@@ -45,7 +46,7 @@ function slugify(name: string): string {
 }
 
 function shortDescription(name_en: string): string {
-  return `Opening a ${name_en.toLowerCase()} business in Ethiopia. This guide covers the official MOR licensing category, permitted operations under the license (Amharic + English), required ministry approvals, certificates of competency, fees, and step-by-step setup — always free.`
+  return `Explore the source classification for ${name_en.toLowerCase()} and available planning information. This legacy index does not verify current fees, licensing requirements or historical authority names. Confirm the current code and responsible office before applying.`
 }
 
 async function chunkedMap<T, R>(
@@ -102,7 +103,8 @@ async function main() {
   console.log(`  Categories: ${catsCreated} created, ${catsUpdated} updated.`)
 
   // ─── 2. SECTORS ─────────────────────────────────────────────────────────────
-  const sectors = sectorsData as RawSector[]
+  const { records: sectors, conflicts } = unambiguousClassifications(sectorsData as RawSector[])
+  for (const conflict of conflicts) console.warn(`Source conflict: code ${conflict.code} has ${conflict.entries.length} rows. Skipped; confirm against the source before importing. Existing records are not modified.`)
   console.log(`\n[2/3] Upserting ${sectors.length} business sectors…`)
 
   // One paginated fetch of every existing sector → mor_code → id map

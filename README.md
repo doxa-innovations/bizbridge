@@ -1,6 +1,8 @@
 # BizBridge Ethiopia
 
-An independent civic-tech project — every MOR sector, every fee, every ministry approval, free to browse. Built for Addis and Bishoftu, applicable across Oromia and federal Ethiopia.
+An independent Ethiopian business research project: free activity exploration and editable cost planning, plus individually quoted, manually prepared business intelligence in AI-ready Markdown. Built with Bishoftu and Addis founders in mind.
+
+Read [DEPLOY-RECOVERY.md](./DEPLOY-RECOVERY.md) for the current hosting audit. Public `/data-notes` documents legacy classification limits, the duplicate-code source issue, and the distinction between estimates and official fees. `/reports/request` creates a client brief locally for manual email/Telegram discussion; it does not automatically deliver a researched report.
 
 > Read [`PROJECT.md`](./PROJECT.md) for the full product spec and architecture, [`SETUP.md`](./SETUP.md) for first-run setup.
 

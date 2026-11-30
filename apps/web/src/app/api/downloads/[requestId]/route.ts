@@ -1,16 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getPayloadClient } from '@/lib/payload'
 import { getCurrentUser } from '@/lib/auth-server'
+import { readAuthorizedReportFile, type ReportFile } from '@/lib/report-file'
+import { reportAttachmentHeader } from '@/lib/report-access'
 
 /**
- * Auth-gated proxy-stream for a purchased report PDF.
+ * Auth-gated proxy-stream for a purchased report file (PDF or Markdown).
  *
  * Flow:
  *  1. Look up the ReportRequest by id.
  *  2. Assert request.user_id === session.user.id (owner-only).
  *  3. Assert status === 'verified' and download_expires_at > now.
- *  4. Fetch the underlying report file URL from Payload (works for both
- *     R2-hosted and locally-served files).
+ *  4. Read through Payload's storage handler (R2) or local report storage.
  *  5. Stream the response back with private cache headers. Never redirects —
  *     the underlying R2/URL is not exposed to the client.
  *  6. Increment download_count.
@@ -22,17 +23,11 @@ interface ReportRow {
   status: 'pending' | 'verified' | 'rejected'
   download_expires_at: string | null
   download_count: number | null
-  report: {
-    id: number | string
-    title: string
-    filename?: string
-    mimeType?: string
-    url?: string
-  } | null
+  report: ReportFile | null
 }
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   ctx: { params: Promise<{ requestId: string }> },
 ) {
   const user = await getCurrentUser()
@@ -64,19 +59,20 @@ export async function GET(
   if (row.download_expires_at && new Date(row.download_expires_at) < new Date()) {
     return NextResponse.json({ error: 'download expired' }, { status: 410 })
   }
-  if (!row.report?.url) {
+  if (!row.report?.filename) {
     return NextResponse.json({ error: 'report file missing' }, { status: 500 })
   }
 
-  // Stream the file back
+  // Entitlement has been checked. Read the private bytes directly; do not
+  // fetch a public upload URL or expose a signed storage URL to the client.
   let upstream: Response
   try {
-    upstream = await fetch(row.report.url)
+    upstream = await readAuthorizedReportFile(payload, row.report, req.signal)
     if (!upstream.ok || !upstream.body) {
-      return NextResponse.json({ error: 'upstream fetch failed' }, { status: 502 })
+      return NextResponse.json({ error: 'report file unavailable' }, { status: 502 })
     }
   } catch {
-    return NextResponse.json({ error: 'upstream fetch failed' }, { status: 502 })
+    return NextResponse.json({ error: 'report file unavailable' }, { status: 502 })
   }
 
   // Increment download_count (fire-and-forget to keep the response fast)
@@ -90,24 +86,16 @@ export async function GET(
     })
     .catch((err) => console.error('[downloads] count update failed:', err))
 
-  const filename = row.report.filename ?? `${slugify(row.report.title)}.pdf`
-  const mime = row.report.mimeType ?? 'application/pdf'
+  const filename = row.report.filename
+  const mime = row.report.mimeType ?? 'application/octet-stream'
 
   return new NextResponse(upstream.body, {
     status: 200,
     headers: {
       'content-type': mime,
-      'content-disposition': `attachment; filename="${filename}"`,
+      'content-disposition': reportAttachmentHeader(filename),
       'cache-control': 'private, no-store',
       'x-robots-tag': 'noindex',
     },
   })
-}
-
-function slugify(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60)
 }

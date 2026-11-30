@@ -1,19 +1,25 @@
 import type { CollectionConfig } from 'payload'
-import { publishedOrAdmin, isAdmin } from '../access'
+import { isAdmin } from '../access'
+import { reportReadAccess } from '../../lib/report-access'
 
 export const Reports: CollectionConfig = {
   slug: 'reports',
   upload: {
-    mimeTypes: ['application/pdf'],
+    mimeTypes: ['application/pdf', 'text/markdown', 'text/x-markdown', 'text/plain'],
+    modifyResponseHeaders: ({ headers }) => {
+      headers.set('cache-control', 'private, no-store')
+      return headers
+    },
   },
   admin: {
     useAsTitle: 'title',
+    description: 'Published reports. Upload PDF or a manually prepared Markdown (.md) report; use zero prices only for a free public report.',
     group: 'Content',
     defaultColumns: ['title', 'slug', 'sector', 'price_usd', '_status'],
   },
   lockDocuments: false,
   access: {
-    read: publishedOrAdmin,
+    read: reportReadAccess,
     create: isAdmin,
     update: isAdmin,
     delete: isAdmin,

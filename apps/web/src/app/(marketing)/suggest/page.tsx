@@ -4,6 +4,7 @@ import { ArrowRight, PiggyBank, TrendingUp } from 'lucide-react'
 import { tryPayload } from '@/lib/payload'
 import { humanizeSectorName } from '@/lib/humanize-sector-name'
 import { CAPITAL_TIERS } from '@/seed/data/capital-suggestions'
+import { EIC_DEFAULT_THRESHOLDS, EIC_SOURCE_URL, EIC_SOURCED_AT } from '@/seed/data/eic-thresholds'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { FxWidget } from '@/components/fx/fx-widget'
@@ -12,7 +13,7 @@ import { SuggestClient } from './suggest-client'
 export const metadata: Metadata = {
   title: 'What business can I open with my birr?',
   description:
-    'Enter your starting capital in ETB — get a shortlist of sectors realistic for that budget in Ethiopia today, from a home-based side hustle at ETB 30k up to EIC-tier investment operations.',
+    'Explore business ideas by an indicative starting budget in ETB. Planning estimates are separate from licence fees and foreign-investment capital requirements.',
 }
 
 export const revalidate = 3600
@@ -50,9 +51,9 @@ export default async function SuggestPage() {
             <span className="text-ink-muted">We’ll show you the business.</span>
           </h1>
           <p className="mt-5 max-w-2xl text-balance font-mono text-[13px] leading-relaxed text-ink-muted sm:text-[15px]">
-            Drop your starting capital below in birr. We’ll narrow 519 official MOR sectors
-            down to a realistic shortlist for that budget in Ethiopia today — no upsell, no
-            gatekeeping. Numbers are indicative of post-float 2026 cost reality.
+            Enter a starting budget in birr to explore business ideas from the directory.
+            These editorial estimates are a starting point for planning. Confirm current
+            local costs, licensing requirements and any applicable capital rules separately.
           </p>
           <div className="mt-8 max-w-2xl">
             <FxWidget />
@@ -86,16 +87,20 @@ export default async function SuggestPage() {
             </span>
             <div className="min-w-0 flex-1">
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint">
-                Reality check
+                Planning estimates and legal requirements
               </p>
               <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                These tiers are opinion, not law — and Ethiopia is expensive right now. Rent,
-                inventory and imported inputs have all repriced since the birr floated in July
-                2024, so a shopfront that cost ETB 5k/month in 2023 easily runs ETB 15–20k
-                today. Actual minimums depend on the sector-specific licence and — if you’re a
-                foreign investor — on Ethiopian Investment Commission thresholds (roughly
-                ETB 28M solo, ETB 21M as JV with an Ethiopian, subject to change). Always
-                verify the current capital minimum for your specific sector before you commit.
+                These budget tiers are editorial estimates, not official fees or legal minimums
+                for domestic founders. EIC’s general foreign-investment baseline is USD{' '}
+                {EIC_DEFAULT_THRESHOLDS.foreignSoloUsd.toLocaleString('en-US')} for wholly
+                foreign-owned projects and USD{' '}
+                {EIC_DEFAULT_THRESHOLDS.jvUsd.toLocaleString('en-US')} for joint ventures with
+                domestic investors. Activity-specific exceptions and separate regimes can apply;
+                a suggested sector or budget does not establish eligibility. Check the{' '}
+                <a href={EIC_SOURCE_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                  current EIC requirements
+                </a>{' '}
+                and relevant issuing authority. Source checked {EIC_SOURCED_AT}.
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
                 <Link

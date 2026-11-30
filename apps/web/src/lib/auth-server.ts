@@ -47,8 +47,9 @@ function toDate(v: unknown): Date | null {
  * Server Components — returns null if unauthenticated or on any error.
  */
 export async function getCurrentUser(): Promise<CurrentUser | null> {
+  // Let Next.js handle request-time rendering control flow; only catch auth failures.
+  const hdrs = await headers()
   try {
-    const hdrs = await headers()
     const session = await auth.api.getSession({ headers: hdrs })
     if (!session?.user) return null
     const u = session.user as CurrentUser & Record<string, unknown>

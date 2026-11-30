@@ -49,27 +49,6 @@ const CATEGORY_SHORT: Record<string, string> = {
   'community-social-personal-services': 'Community Services',
 }
 
-const GROWTH_MOCK = {
-  years: ['2024', '2025', '2026', '2027', '2028', '2029', '2030'],
-  series: [
-    { name: 'Hospitality · F&B', data: [120, 144, 175, 220, 290, 360, 430] },
-    { name: 'Construction & Materials', data: [80, 96, 130, 180, 260, 320, 380] },
-    { name: 'Logistics & Storage', data: [40, 52, 70, 105, 160, 220, 280] },
-  ],
-}
-
-const MOCK_CATEGORIES: CategoryCount[] = [
-  { id: 1, slug: 'agriculture-hunting-forestry-fishing', name: 'Agriculture & Fishing', total: 17 },
-  { id: 2, slug: 'mining-and-quarrying', name: 'Mining & Quarrying', total: 9 },
-  { id: 3, slug: 'manufacturing', name: 'Manufacturing', total: 89 },
-  { id: 4, slug: 'electricity-gas-water-waste', name: 'Utilities & Waste', total: 9 },
-  { id: 5, slug: 'construction', name: 'Construction', total: 5 },
-  { id: 6, slug: 'wholesale-retail-hotels-import-export', name: 'Wholesale & Retail', total: 233 },
-  { id: 7, slug: 'transport-storage-communication', name: 'Transport & Storage', total: 25 },
-  { id: 8, slug: 'finance-insurance-real-estate-business', name: 'Finance & Business', total: 76 },
-  { id: 9, slug: 'community-social-personal-services', name: 'Community & Personal', total: 56 },
-]
-
 function shortLabelFor(slug: string, fallback: string): string {
   return CATEGORY_SHORT[slug] ?? fallback
 }
@@ -91,7 +70,8 @@ function tonesByRank<T extends { total: number }>(items: T[]): string[] {
 }
 
 export function HomeCharts({ categories }: HomeChartsProps) {
-  const safe = categories.length > 0 ? categories : MOCK_CATEGORIES
+  const safe = categories
+  if (safe.length === 0) return null
   const shortLabels = safe.map((c) => shortLabelFor(c.slug, c.name))
   const values = safe.map((c) => c.total)
   const donutColors = tonesByRank(safe)
@@ -112,7 +92,7 @@ export function HomeCharts({ categories }: HomeChartsProps) {
               Across all {safe.length} categories
             </h3>
             <p className="mt-1.5 text-sm text-ink-muted">
-              Every licensable activity in Ethiopia, grouped into MOR&apos;s nine top-level categories.
+              Activities in this source index, grouped by their recorded category.
             </p>
           </header>
           <Chart
@@ -178,10 +158,10 @@ export function HomeCharts({ categories }: HomeChartsProps) {
           <SourceCite
             className="mt-4"
             sources={[
-              { label: 'MOR Directive 17/2011', href: 'https://mor.gov.et' },
+              { label: 'Classification source and limitations', href: '/data-notes' },
               { label: 'Extracted from official PDF', updated: 'Aug 2026' },
             ]}
-            methodology="Sector counts derived from the official Ministry of Revenue directive 17/2011 explanation manual, extracted table-by-table via pdfplumber."
+            methodology="Counts reflect records currently available in this index. They do not measure businesses, market size or future growth."
           />
         </Card>
 
@@ -274,95 +254,14 @@ export function HomeCharts({ categories }: HomeChartsProps) {
           <SourceCite
             className="mt-4"
             sources={[
-              { label: 'MOR Directive 17/2011', href: 'https://mor.gov.et' },
-              { label: 'BizBridge sector index', updated: 'Aug 2026' },
+              { label: 'Classification source and limitations', href: '/data-notes' },
+              { label: 'BizBridge stored index — not a current licence register' },
             ]}
-            methodology="Top 5 by count of licensable activities per top-level MOR category. Ties broken by category slug order."
+            methodology="Largest categories by indexed activity count. This is a description of the stored dataset, not investment demand."
           />
         </Card>
       </div>
 
-      {/* GROWTH — full width, 3 tonal green area lines */}
-      <Card className="p-6 sm:p-8">
-        <header className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand">
-              Growth trajectory
-            </p>
-            <h3 className="mt-1 text-xl font-semibold tracking-tightish sm:text-2xl">
-              Projected new-business registrations · 2024–2030
-            </h3>
-            <p className="mt-1.5 text-sm text-ink-muted">
-              Bishoftu&apos;s three fastest-moving categories — anchored to the $12.5B airport
-              build. Indicative projection.
-            </p>
-          </div>
-          <span className="text-2xs font-medium uppercase tracking-wider text-ink-faint">
-            Indicative
-          </span>
-        </header>
-        <Chart
-          type="area"
-          height={340}
-          series={GROWTH_MOCK.series}
-          options={{
-            chart: { toolbar: { show: false }, animations: { enabled: true, speed: 600 } },
-            xaxis: {
-              categories: GROWTH_MOCK.years,
-              labels: { style: { colors: NEUTRAL_TICK, fontSize: '12px' } },
-              axisBorder: { show: false },
-              axisTicks: { show: false },
-            },
-            stroke: { curve: 'smooth', width: 2.5 },
-            fill: {
-              type: 'gradient',
-              gradient: { opacityFrom: 0.35, opacityTo: 0.03, stops: [0, 100] },
-            },
-            // Deep → mid → light green so all three lines read as one family.
-            colors: [GREEN_RAMP[0]!, GREEN_RAMP[4]!, GREEN_RAMP[7]!],
-            legend: {
-              position: 'top',
-              horizontalAlign: 'left',
-              fontSize: '12px',
-              fontWeight: 500,
-              labels: { colors: NEUTRAL_MUTED },
-              markers: { size: 5 },
-              itemMargin: { horizontal: 12 },
-            },
-            yaxis: {
-              labels: {
-                formatter: (v) => `${v}`,
-                style: { colors: NEUTRAL_TICK, fontSize: '12px' },
-              },
-              title: {
-                text: 'New registrations / yr',
-                style: { color: NEUTRAL_TICK, fontSize: '11px', fontWeight: 500 },
-              },
-            },
-            grid: {
-              borderColor: GRID_LINE,
-              strokeDashArray: 4,
-              padding: { left: 4, right: 4 },
-            },
-            tooltip: {
-              shared: true,
-              y: { formatter: (v) => `${v} new businesses` },
-              style: { fontSize: '12px' },
-              theme: 'dark',
-            },
-            markers: { size: 0, hover: { size: 5 } },
-          }}
-        />
-        <SourceCite
-          className="mt-4"
-          sources={[
-            { label: 'Ethiopian Airports Enterprise capacity plan' },
-            { label: 'World Bank Ethiopia — CPIA' },
-            { label: 'BizBridge projection', updated: 'Aug 2026' },
-          ]}
-          methodology="Indicative projection — extrapolated from Bishoftu airport build-out timeline and historical MoTRI new-registration series 2018-2024. Not a forecast; not investment advice."
-        />
-      </Card>
     </div>
   )
 }

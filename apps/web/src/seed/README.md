@@ -1,3 +1,7 @@
+# Source integrity update — 30 November 2026
+
+The bundled file has 519 rows but 518 unique codes: two different activity names share 21112. The seeder now skips that ambiguous group (517 unambiguous rows) and logs it for editorial review; it leaves existing records unchanged. Do not guess a replacement code or treat the import as a current regulatory audit. The document cover identifies the then Ministry of Trade and Industry as issuer, not Ministry of Revenue. See `/data-notes` for public coverage limitations.
+
 # MOR Directive 17/2011 seed
 
 Populates Payload with 9 sector categories + 519 business sectors + 1 license requirement per sector + ministry approvals where applicable, all sourced from the official Ministry of Revenue directive (`docs/mor/MOR-Directive-17-2011-Revision-2.pdf`).

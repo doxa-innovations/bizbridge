@@ -4,10 +4,15 @@ import { SectorsBrowseFeature, type SectorsBrowseSearchParams } from '@/features
 export const metadata: Metadata = {
   title: 'Browse business sectors in Ethiopia',
   description:
-    'Every sector from MOR Directive 17/2011, with licensing requirements, ministry approvals, costs, and step-by-step setup for Bishoftu and beyond.',
+    'Search legacy business classifications and source activity codes. Explore historical authority references, then confirm the current requirements for your business and location.',
 }
 
 export const revalidate = 3600
+
+// Keep this route without an automatic loading.tsx boundary. Next 15's
+// aliased-prefetch path can strand query-only transitions in that boundary
+// after the RSC response completes (vercel/next.js#86151). Keep the current
+// results visible until the next search is ready instead.
 
 export default async function SectorBrowserPage({
   searchParams,
